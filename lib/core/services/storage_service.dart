@@ -16,10 +16,13 @@ class StorageService {
       await Hive.initFlutter();
 
       // Open the boxes we need
+      await Hive.openBox(AppConstants.recordsBox);
       await Hive.openBox(AppConstants.audioChunksBox);
       await Hive.openBox(AppConstants.tourSessionsBox);
+      await Hive.openBox(AppConstants.activeTourBox);
       await Hive.openBox(AppConstants.feedbackBox);
       await Hive.openBox(AppConstants.settingsBox);
+      await Hive.openBox(AppConstants.pendingTourActionsBox);
 
       _isInitialized = true;
       AppLogger.info('Hive storage initialized');

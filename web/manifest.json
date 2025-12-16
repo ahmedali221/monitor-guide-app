@@ -1,6 +1,6 @@
 {
-    "name": "monitor_guide_app",
-    "short_name": "monitor_guide_app",
+    "name": "Monitor Guide",
+    "short_name": "Monitor Guide",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
