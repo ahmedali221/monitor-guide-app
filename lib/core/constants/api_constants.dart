@@ -41,6 +41,7 @@ class ApiConstants {
   static const String adminUsers = '/admin/users';
   static const String adminTours = '/admin/tours';
   static const String adminRecords = '/admin/records';
+  static String adminUserTours(String userId) => '/admin/users/$userId/tours';
 
   // Timeouts
   static const int connectTimeout = 30000; // 30 seconds

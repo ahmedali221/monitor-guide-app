@@ -219,10 +219,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                      Text(
                             'Admin: admin@example.com / password123',
-                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                            textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        textAlign: TextAlign.center,
                           ),
                         ],
                       ),

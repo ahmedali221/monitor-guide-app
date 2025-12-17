@@ -34,5 +34,54 @@ class MonitorRepository {
       throw Exception(errorMessage);
     }
   }
+
+  Future<List<UserModel>> getAllGuides() async {
+    try {
+      AppLogger.info('Fetching all guides');
+
+      final response = await ApiClient.get(
+        ApiConstants.adminUsers,
+        queryParameters: {'role': 'guide'},
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final data = response.data['data'];
+        final usersList = data['users'] as List<dynamic>? ?? [];
+
+        final guides = usersList
+            .map((json) => UserModel.fromJson(Map<String, dynamic>.from(json)))
+            .toList();
+
+        AppLogger.info('Fetched ${guides.length} guides');
+        return guides;
+      } else {
+        final message = response.data['message'] ?? 'Failed to fetch guides';
+        AppLogger.warn('Failed to fetch guides: $message');
+        throw Exception(message);
+      }
+    } catch (e) {
+      AppLogger.error('Error fetching guides', e);
+      String errorMessage = ApiClient.getErrorMessage(e);
+      throw Exception(errorMessage);
+    }
+  }
+
+  Future<Map<String, List<UserModel>>> getAllMonitorsAndGuides() async {
+    try {
+      AppLogger.info('Fetching all monitors and guides');
+
+      final monitors = await getAllMonitors();
+      final guides = await getAllGuides();
+
+      return {
+        'monitors': monitors,
+        'guides': guides,
+      };
+    } catch (e) {
+      AppLogger.error('Error fetching monitors and guides', e);
+      String errorMessage = ApiClient.getErrorMessage(e);
+      throw Exception(errorMessage);
+    }
+  }
 }
 

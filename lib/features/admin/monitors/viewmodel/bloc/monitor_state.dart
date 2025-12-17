@@ -18,11 +18,12 @@ class MonitorLoading extends MonitorState {
 
 class MonitorLoaded extends MonitorState {
   final List<UserModel> monitors;
+  final List<UserModel> guides;
 
-  const MonitorLoaded(this.monitors);
+  const MonitorLoaded(this.monitors, this.guides);
 
   @override
-  List<Object?> get props => [monitors];
+  List<Object?> get props => [monitors, guides];
 }
 
 class MonitorError extends MonitorState {

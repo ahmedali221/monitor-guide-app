@@ -11,6 +11,8 @@ import '../../features/sync/viewmodel/repository/sync_repository.dart';
 import '../../features/sync/viewmodel/repository/sync_service.dart';
 import '../../features/admin/monitors/viewmodel/repository/monitor_repository.dart';
 import '../../features/admin/monitors/viewmodel/bloc/monitor_cubit.dart';
+import '../../features/admin/monitors/viewmodel/repository/user_tours_repository.dart';
+import '../../features/admin/monitors/viewmodel/bloc/user_tours_cubit.dart';
 import '../../features/admin/tours/viewmodel/repository/admin_tour_repository.dart';
 import '../../features/admin/tours/viewmodel/bloc/admin_tour_cubit.dart';
 
@@ -63,6 +65,9 @@ Future<void> setupLocator() async {
 
   // Admin repositories
   locator.registerLazySingleton<MonitorRepository>(() => MonitorRepository());
+  locator.registerLazySingleton<UserToursRepository>(
+    () => UserToursRepository(),
+  );
   locator.registerLazySingleton<AdminTourRepository>(
     () => AdminTourRepository(),
   );
@@ -70,6 +75,9 @@ Future<void> setupLocator() async {
   // Admin Cubits (scoped, created per route)
   locator.registerFactory<MonitorCubit>(
     () => MonitorCubit(repository: locator<MonitorRepository>()),
+  );
+  locator.registerFactory<UserToursCubit>(
+    () => UserToursCubit(repository: locator<UserToursRepository>()),
   );
   locator.registerFactory<AdminTourCubit>(
     () => AdminTourCubit(repository: locator<AdminTourRepository>()),

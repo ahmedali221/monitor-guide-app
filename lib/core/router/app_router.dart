@@ -16,6 +16,8 @@ import '../../features/admin/view/pages/admin_layout_screen.dart';
 import '../../features/admin/view/components/admin_drawer.dart';
 import '../../features/admin/tours/view/pages/admin_tours_list_screen.dart';
 import '../../features/admin/tours/viewmodel/bloc/admin_tour_cubit.dart';
+import '../../features/admin/monitors/view/pages/user_tours_list_screen.dart';
+import '../../features/admin/monitors/viewmodel/bloc/user_tours_cubit.dart';
 import '../di/service_locator.dart';
 import '../utils/route_helper.dart';
 
@@ -188,6 +190,52 @@ class AppRouter {
             body: const AdminToursListScreen(),
           ),
         ),
+        redirect: (context, state) {
+          final authState = context.read<AuthCubit>().state;
+          if (authState is! AuthAuthenticated) {
+            return '/';
+          }
+          // Check if user is admin
+          if (authState.user.role != 'admin') {
+            return '/home';
+          }
+          return null;
+        },
+      ),
+      GoRoute(
+        path: '/admin/users/:userId/tours',
+        builder: (context, state) {
+          final userId = state.pathParameters['userId']!;
+          // Get user name from query params or use default
+          final userName = state.uri.queryParameters['name'] ?? 'User';
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider<UserToursCubit>(
+                create: (_) => locator<UserToursCubit>(),
+              ),
+            ],
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text('$userName\'s Tours'),
+                centerTitle: true,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () {
+                      context.read<UserToursCubit>().loadUserTours(userId);
+                    },
+                    tooltip: 'Refresh',
+                  ),
+                ],
+              ),
+              drawer: const AdminDrawer(),
+              body: UserToursListScreen(
+                userId: userId,
+                userName: userName,
+              ),
+            ),
+          );
+        },
         redirect: (context, state) {
           final authState = context.read<AuthCubit>().state;
           if (authState is! AuthAuthenticated) {

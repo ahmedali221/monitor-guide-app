@@ -12,8 +12,8 @@ class MonitorCubit extends Cubit<MonitorState> {
   Future<void> loadMonitors() async {
     emit(const MonitorLoading());
     try {
-      final monitors = await _repository.getAllMonitors();
-      emit(MonitorLoaded(monitors));
+      final result = await _repository.getAllMonitorsAndGuides();
+      emit(MonitorLoaded(result['monitors']!, result['guides']!));
     } catch (e) {
       emit(MonitorError(e.toString()));
     }

@@ -14,7 +14,7 @@ class AdminLayoutScreen extends StatelessWidget {
       create: (_) => locator<MonitorCubit>(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Monitors'),
+          title: const Text('Monitors & Guides'),
           centerTitle: true,
           actions: [
             IconButton(

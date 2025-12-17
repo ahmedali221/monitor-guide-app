@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../../core/widgets/loading_indicator.dart';
 import '../../../../../core/widgets/empty_state.dart';
 import '../../../../../core/widgets/error_message.dart';
@@ -22,7 +23,7 @@ class MonitorsListScreen extends StatelessWidget {
       body: BlocBuilder<MonitorCubit, MonitorState>(
         builder: (context, state) {
             if (state is MonitorLoading) {
-              return const LoadingIndicator(message: 'Loading monitors...');
+              return const LoadingIndicator(message: 'Loading monitors and guides...');
             }
 
             if (state is MonitorError) {
@@ -33,9 +34,11 @@ class MonitorsListScreen extends StatelessWidget {
             }
 
             if (state is MonitorLoaded) {
-              if (state.monitors.isEmpty) {
+              final allUsers = [...state.monitors, ...state.guides];
+              
+              if (allUsers.isEmpty) {
                 return EmptyState(
-                  message: 'No monitors found',
+                  message: 'No monitors or guides found',
                   icon: Icons.person_outline,
                   actionLabel: 'Refresh',
                   onAction: () => context.read<MonitorCubit>().loadMonitors(),
@@ -48,10 +51,15 @@ class MonitorsListScreen extends StatelessWidget {
                 },
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16.0),
-                  itemCount: state.monitors.length,
+                  itemCount: allUsers.length,
                   itemBuilder: (context, index) {
-                    final monitor = state.monitors[index];
-                    return MonitorCard(monitor: monitor);
+                    final user = allUsers[index];
+                    return MonitorCard(
+                      monitor: user,
+                      onTap: () {
+                        context.go('/admin/users/${user.id}/tours?name=${Uri.encodeComponent(user.name)}');
+                      },
+                    );
                   },
                 ),
               );
