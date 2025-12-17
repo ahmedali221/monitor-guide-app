@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/viewmodel/bloc/auth_cubit.dart';
+import '../../../auth/viewmodel/bloc/auth_state.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -54,6 +55,25 @@ class AppDrawer extends StatelessWidget {
                     },
                   ),
 
+                  // Admin menu item (only for admin users)
+                  BlocBuilder<AuthCubit, AuthState>(
+                    builder: (context, authState) {
+                      if (authState is AuthAuthenticated &&
+                          authState.user.role == 'admin') {
+                        return _DrawerItem(
+                          icon: Icons.admin_panel_settings_rounded,
+                          label: 'Admin',
+                          isSelected: _isCurrentRoute(context, '/admin'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            context.push('/admin');
+                          },
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -91,39 +111,56 @@ class AppDrawer extends StatelessWidget {
   }
 
   void _showLogoutDialog(BuildContext context) {
+    // Get references before showing dialog to avoid context issues
+    final authCubit = context.read<AuthCubit>();
+    final router = GoRouter.of(context);
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Icon(Icons.logout_rounded, color: Colors.red[400]),
-            const SizedBox(width: 12),
-            const Text('Logout'),
+      builder: (dialogContext) => BlocListener<AuthCubit, AuthState>(
+        listener: (listenerContext, state) {
+          if (state is AuthUnauthenticated) {
+            // Close dialog first
+            Navigator.of(dialogContext).pop();
+            // Navigate to login after dialog closes and state is updated
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              router.go('/');
+            });
+          }
+        },
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.logout_rounded, color: Colors.red[400]),
+              const SizedBox(width: 12),
+              const Text('Logout'),
+            ],
+          ),
+          content: const Text('Are you sure you want to logout?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text('Cancel', style: TextStyle(color: AppTheme.darkBlue)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // Call logout - BlocListener will handle navigation
+                authCubit.logout();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red[400],
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text('Logout'),
+            ),
           ],
         ),
-        content: const Text('Are you sure you want to logout?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: AppTheme.darkBlue)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<AuthCubit>().logout();
-              context.go('/');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red[400],
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: const Text('Logout'),
-          ),
-        ],
       ),
     );
   }

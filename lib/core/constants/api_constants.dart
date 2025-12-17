@@ -3,7 +3,8 @@
 class ApiConstants {
   // Base URL - change this to your server address
   // For Android emulator use 10.0.2.2 instead of localhost
-  static const String baseUrl = 'https://monitor-guide-backend.vercel.app';
+  // static const String baseUrl = 'https://monitor-guide-backend.vercel.app/';
+  static const String baseUrl = 'http://172.10.60.35:3000';
 
   // For iOS simulator or real device, use your computer's IP
   // static const String baseUrl = 'http://192.168.1.100:3000';
@@ -35,6 +36,11 @@ class ApiConstants {
   static String feedbackMarkRead(String feedbackId) =>
       '/feedback/$feedbackId/read';
   static const String feedbackUnread = '/feedback/unread';
+
+  // Admin endpoints
+  static const String adminUsers = '/admin/users';
+  static const String adminTours = '/admin/tours';
+  static const String adminRecords = '/admin/records';
 
   // Timeouts
   static const int connectTimeout = 30000; // 30 seconds

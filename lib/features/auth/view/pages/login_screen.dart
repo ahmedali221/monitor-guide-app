@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../viewmodel/bloc/auth_cubit.dart';
 import '../../viewmodel/bloc/auth_state.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/route_helper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,7 +42,9 @@ class _LoginScreenState extends State<LoginScreen> {
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthAuthenticated) {
-            context.go('/home');
+            // Navigate based on user role
+            final route = RouteHelper.getRouteForRole(state.user);
+            context.go(route);
           }
 
           if (state is AuthError) {
@@ -208,10 +211,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        'Use: test@example.com / password123',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                        textAlign: TextAlign.center,
+                      Column(
+                        children: [
+                          Text(
+                            'Guide: test@example.com / password123',
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Admin: admin@example.com / password123',
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ],
                   ),

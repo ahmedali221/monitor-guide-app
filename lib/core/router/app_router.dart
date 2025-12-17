@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../features/auth/view/pages/login_screen.dart';
@@ -11,7 +12,12 @@ import '../../features/recording/viewmodel/bloc/recording_cubit.dart';
 import '../../features/sync/view/pages/sync_status_screen.dart';
 import '../../features/recording/view/pages/records_list_screen.dart';
 import '../../features/recording/view/pages/record_details_screen.dart';
+import '../../features/admin/view/pages/admin_layout_screen.dart';
+import '../../features/admin/view/components/admin_drawer.dart';
+import '../../features/admin/tours/view/pages/admin_tours_list_screen.dart';
+import '../../features/admin/tours/viewmodel/bloc/admin_tour_cubit.dart';
 import '../di/service_locator.dart';
+import '../utils/route_helper.dart';
 
 class AppRouter {
   static GoRouter get router => _router;
@@ -23,23 +29,22 @@ class AppRouter {
         builder: (context, state) {
           return BlocBuilder<AuthCubit, AuthState>(
             builder: (context, authState) {
-              if (authState is AuthAuthenticated) {
-                // Provide scoped Cubits for HomeScreen
-                return MultiBlocProvider(
-                  providers: [
-                    BlocProvider<TourCubit>(
-                      create: (_) => locator<TourCubit>(),
-                    ),
-                    BlocProvider<RecordingCubit>(
-                      create: (_) => locator<RecordingCubit>(),
-                    ),
-                  ],
-                  child: const HomeScreen(),
-                );
+              // The redirect will handle routing, so just show login for unauthenticated
+              if (authState is! AuthAuthenticated) {
+                return const LoginScreen();
               }
-              return const LoginScreen();
+              // For authenticated users, redirect will handle routing
+              return const SizedBox.shrink();
             },
           );
+        },
+        redirect: (context, state) {
+          final authState = context.read<AuthCubit>().state;
+          if (authState is AuthAuthenticated) {
+            // Redirect based on role
+            return RouteHelper.getRouteForRole(authState.user);
+          }
+          return null;
         },
       ),
       GoRoute(
@@ -60,6 +65,10 @@ class AppRouter {
           if (authState is! AuthAuthenticated) {
             return '/';
           }
+          // Redirect admin users to admin layout
+          if (authState.user.role == 'admin') {
+            return '/admin';
+          }
           return null;
         },
       ),
@@ -70,6 +79,10 @@ class AppRouter {
           final authState = context.read<AuthCubit>().state;
           if (authState is! AuthAuthenticated) {
             return '/';
+          }
+          // Redirect admin users to admin layout
+          if (authState.user.role == 'admin') {
+            return '/admin';
           }
           return null;
         },
@@ -82,6 +95,10 @@ class AppRouter {
           if (authState is! AuthAuthenticated) {
             return '/';
           }
+          // Redirect admin users to admin layout
+          if (authState.user.role == 'admin') {
+            return '/admin';
+          }
           return null;
         },
       ),
@@ -92,6 +109,10 @@ class AppRouter {
           final authState = context.read<AuthCubit>().state;
           if (authState is! AuthAuthenticated) {
             return '/';
+          }
+          // Redirect admin users to admin layout
+          if (authState.user.role == 'admin') {
+            return '/admin';
           }
           return null;
         },
@@ -107,6 +128,7 @@ class AppRouter {
           if (authState is! AuthAuthenticated) {
             return '/';
           }
+          // Allow admin to view tour details, but redirect guide routes
           return null;
         },
       ),
@@ -120,6 +142,60 @@ class AppRouter {
           final authState = context.read<AuthCubit>().state;
           if (authState is! AuthAuthenticated) {
             return '/';
+          }
+          // Allow admin to view record details
+          return null;
+        },
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminLayoutScreen(),
+        redirect: (context, state) {
+          final authState = context.read<AuthCubit>().state;
+          if (authState is! AuthAuthenticated) {
+            return '/';
+          }
+          // Check if user is admin
+          if (authState.user.role != 'admin') {
+            return '/home';
+          }
+          return null;
+        },
+      ),
+      GoRoute(
+        path: '/admin/tours',
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<AdminTourCubit>(
+              create: (_) => locator<AdminTourCubit>(),
+            ),
+          ],
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Tours'),
+              centerTitle: true,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    context.read<AdminTourCubit>().loadTours();
+                  },
+                  tooltip: 'Refresh',
+                ),
+              ],
+            ),
+            drawer: const AdminDrawer(),
+            body: const AdminToursListScreen(),
+          ),
+        ),
+        redirect: (context, state) {
+          final authState = context.read<AuthCubit>().state;
+          if (authState is! AuthAuthenticated) {
+            return '/';
+          }
+          // Check if user is admin
+          if (authState.user.role != 'admin') {
+            return '/home';
           }
           return null;
         },
